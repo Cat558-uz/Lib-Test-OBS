@@ -1,240 +1,386 @@
---[=[
- d888b  db    db d888888b      .d888b.      db      db    db  .d8b.  
-88' Y8b 88    88   `88'        VP  `8D      88      88    88 d8' `8b 
-88      88    88    88            odD'      88      88    88 88ooo88 
-88  ooo 88    88    88          .88'        88      88    88 88~~~88 
-88. ~8~ 88b  d88   .88.        j88.         88booo. 88b  d88 88   88    @uniquadev
- Y888P  ~Y8888P' Y888888P      888888D      Y88888P ~Y8888P' YP   YP  CONVERTER 
+-- MiniUI Library
+-- Usage: local ui = require(<this module>) or paste/run directly
+-- Works when executed as a LocalScript or executor script.
 
-designed using localmaze gui creator
-]=]
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer and LocalPlayer:WaitForChild("PlayerGui")
 
--- Instances: 22 | Scripts: 2 | Modules: 0 | Tags: 1
-local CollectionService = game:GetService("CollectionService");
-local G2L = {};
+-- Parent destination (tries PlayerGui, fallback CoreGui)
+local parent = PlayerGui or game:GetService("CoreGui")
 
--- Players.kit_cynALT.PlayerGui.ScreenGui
-G2L["ScreenGui_1"] = Instance.new("ScreenGui", game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui"));
-G2L["ScreenGui_1"]["ZIndexBehavior"] = Enum.ZIndexBehavior.Sibling;
+local MiniUI = {}
+MiniUI.__index = MiniUI
 
--- Tags
-CollectionService:AddTag(G2L["ScreenGui_1"], [[main]]);
+-- default config
+local DEFAULT_WIDTH = 260
+local DEFAULT_HEIGHT = 140
+local BG_COLOR = Color3.fromRGB(28,28,30)
+local ACCENT = Color3.fromRGB(0,170,255)
+local TEXT_COLOR = Color3.fromRGB(230,230,230)
+local SECTION_BG = Color3.fromRGB(40,40,44)
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Frame
-G2L["Frame_2"] = Instance.new("Frame", G2L["ScreenGui_1"]);
-G2L["Frame_2"]["BorderSizePixel"] = 0;
-G2L["Frame_2"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-G2L["Frame_2"]["Size"] = UDim2.new(0.2, 0, 0.3, 0);
-G2L["Frame_2"]["BackgroundTransparency"] = 1;
+-- create main gui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MiniUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = parent
 
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "Main"
+mainFrame.Size = UDim2.fromOffset(DEFAULT_WIDTH, DEFAULT_HEIGHT)
+mainFrame.Position = UDim2.new(0.03, 0, 0.2, 0)
+mainFrame.BackgroundColor3 = BG_COLOR
+mainFrame.BorderSizePixel = 0
+mainFrame.AnchorPoint = Vector2.new(0,0)
+mainFrame.Parent = screenGui
+mainFrame.ClipsDescendants = true
+mainFrame.ZIndex = 2
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Frame.Button for open the gui
-G2L["Button for open the gui_3"] = Instance.new("Frame", G2L["Frame_2"]);
-G2L["Button for open the gui_3"]["BorderSizePixel"] = 0;
-G2L["Button for open the gui_3"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-G2L["Button for open the gui_3"]["Size"] = UDim2.new(0, 124, 0, 38);
-G2L["Button for open the gui_3"]["Position"] = UDim2.new(0, 334, 0, -17);
-G2L["Button for open the gui_3"]["Name"] = [[Button for open the gui]];
-G2L["Button for open the gui_3"]["BackgroundTransparency"] = 0.5;
+-- round corners
+local corner = Instance.new("UICorner", mainFrame)
+corner.CornerRadius = UDim.new(0,10)
 
+-- shadow (subtle)
+local shadow = Instance.new("ImageLabel", mainFrame)
+shadow.Name = "Shadow"
+shadow.AnchorPoint = Vector2.new(0.5,0.5)
+shadow.Size = UDim2.new(1,40,1,40)
+shadow.Position = UDim2.new(0.5,0.5,0.5,0)
+shadow.BackgroundTransparency = 1
+shadow.Image = "rbxassetid://7072728831" -- subtle shadow (if blocked, harmless)
+shadow.ImageTransparency = 0.9
+shadow.ZIndex = 0
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Frame.Button for open the gui.UICorner
-G2L["UICorner_4"] = Instance.new("UICorner", G2L["Button for open the gui_3"]);
-G2L["UICorner_4"]["Sandboxed"] = true;
-G2L["UICorner_4"]["CornerRadius"] = UDim.new(0, 9);
+-- top bar (draggable)
+local topBar = Instance.new("Frame")
+topBar.Name = "TopBar"
+topBar.Size = UDim2.new(1,0,0,28)
+topBar.BackgroundTransparency = 1
+topBar.Parent = mainFrame
 
+local titleLabel = Instance.new("TextLabel", topBar)
+titleLabel.Name = "Title"
+titleLabel.Size = UDim2.new(1, -28, 1, 0)
+titleLabel.Position = UDim2.new(0,8,0,0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.TextColor3 = TEXT_COLOR
+titleLabel.Font = Enum.Font.SourceSansBold
+titleLabel.TextSize = 14
+titleLabel.TextXAlignment = Enum.TextXAlignment.Left
+titleLabel.Text = "MiniUI"
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Frame.Button for open the gui.TextButton
-G2L["TextButton_5"] = Instance.new("TextButton", G2L["Button for open the gui_3"]);
-G2L["TextButton_5"]["BorderSizePixel"] = 0;
-G2L["TextButton_5"]["TextSize"] = 18;
-G2L["TextButton_5"]["TextColor3"] = Color3.fromRGB(0, 0, 0);
-G2L["TextButton_5"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-G2L["TextButton_5"]["FontFace"] = Font.new([[rbxasset://fonts/families/FredokaOne.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-G2L["TextButton_5"]["Size"] = UDim2.new(0, 54, 0, 28);
-G2L["TextButton_5"]["Text"] = [[open]];
-G2L["TextButton_5"]["Position"] = UDim2.new(0, 8, 0, 6);
+local closeBtn = Instance.new("TextButton", topBar)
+closeBtn.Name = "Close"
+closeBtn.Size = UDim2.new(0,20,0,20)
+closeBtn.Position = UDim2.new(1,-26,0,4)
+closeBtn.AnchorPoint = Vector2.new(0,0)
+closeBtn.BackgroundTransparency = 0
+closeBtn.BackgroundColor3 = Color3.fromRGB(55,55,60)
+closeBtn.BorderSizePixel = 0
+closeBtn.Text = "X"
+closeBtn.Font = Enum.Font.SourceSansBold
+closeBtn.TextSize = 14
+closeBtn.TextColor3 = TEXT_COLOR
+closeBtn.AutoButtonColor = true
+local closeCorner = Instance.new("UICorner", closeBtn)
+closeCorner.CornerRadius = UDim.new(0,6)
 
+-- container for sections
+local content = Instance.new("Frame")
+content.Name = "Content"
+content.Size = UDim2.new(1,0,1,-28)
+content.Position = UDim2.new(0,0,0,28)
+content.BackgroundTransparency = 1
+content.Parent = mainFrame
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Frame.Button for open the gui.TextButton.UICorner
-G2L["UICorner_6"] = Instance.new("UICorner", G2L["TextButton_5"]);
+local listLayout = Instance.new("UIListLayout", content)
+listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+listLayout.Padding = UDim.new(0,8)
 
+local padding = Instance.new("UIPadding", content)
+padding.PaddingTop = UDim.new(0,8)
+padding.PaddingLeft = UDim.new(0,8)
+padding.PaddingRight = UDim.new(0,8)
+padding.PaddingBottom = UDim.new(0,8)
 
+-- resize grip
+local grip = Instance.new("Frame", mainFrame)
+grip.Name = "Grip"
+grip.Size = UDim2.new(0,14,0,14)
+grip.Position = UDim2.new(1,-16,1,-16)
+grip.AnchorPoint = Vector2.new(0,0)
+grip.BackgroundTransparency = 0
+grip.BorderSizePixel = 0
+grip.BackgroundColor3 = Color3.fromRGB(50,50,55)
+local gripCorner = Instance.new("UICorner", grip)
+gripCorner.CornerRadius = UDim.new(0,4)
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Frame.Button for open the gui.TextButton.LocalScript
-G2L["LocalScript_7"] = Instance.new("LocalScript", G2L["TextButton_5"]);
+-- draggable logic
+local dragging, dragInput, dragStart, startPos
+topBar.Active = true
+topBar.MouseButton1Down:Connect(function()
+	dragging = true
+	dragStart = UserInputService:GetMouseLocation()
+	startPos = mainFrame.Position
+end)
+topBar.MouseButton1Up:Connect(function()
+	dragging = false
+end)
+topBar.InputChanged:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		dragInput = input
+	end
+end)
+local UserInputService = game:GetService("UserInputService")
+UserInputService.InputChanged:Connect(function(input)
+	if input == dragInput and dragging and startPos then
+		local delta = UserInputService:GetMouseLocation() - dragStart
+		local screenSize = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1920,1080)
+		local newPos = startPos + UDim2.new(0, delta.X, 0, delta.Y)
+		mainFrame.Position = UDim2.new(
+			math.clamp(newPos.X.Scale, 0, 1),
+			math.clamp(newPos.X.Offset, 0, screenSize.X - mainFrame.Size.X.Offset),
+			math.clamp(newPos.Y.Scale, 0, 1),
+			math.clamp(newPos.Y.Offset, 0, screenSize.Y - mainFrame.Size.Y.Offset)
+		)
+	end
+end)
 
+-- close behavior
+closeBtn.MouseButton1Click:Connect(function()
+	screenGui:Destroy()
+end)
 
+-- resize logic
+local resizing, resizeStart, startSize
+grip.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		resizing = true
+		resizeStart = UserInputService:GetMouseLocation()
+		startSize = Vector2.new(mainFrame.AbsoluteSize.X, mainFrame.AbsoluteSize.Y)
+		input.Changed:Connect(function()
+			if input.UserInputState == Enum.UserInputState.End then
+				resizing = false
+			end
+		end)
+	end
+end)
+UserInputService.InputChanged:Connect(function(input)
+	if resizing and input.UserInputType == Enum.UserInputType.MouseMovement then
+		local delta = UserInputService:GetMouseLocation() - resizeStart
+		local newW = math.clamp(startSize.X + delta.X, 120, 1000)
+		local newH = math.clamp(startSize.Y + delta.Y, 80, 1000)
+		mainFrame.Size = UDim2.fromOffset(newW, newH)
+	end
+end)
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Frame.Button for open the gui.UIDragDetector
-G2L["UIDragDetector_8"] = Instance.new("UIDragDetector", G2L["Button for open the gui_3"]);
-G2L["UIDragDetector_8"]["DragUDim2"] = UDim2.new(0, -31, 0, 20);
+-- helper: create section frame
+local function createSection(name)
+	local secFrame = Instance.new("Frame")
+	secFrame.Name = "Section_" .. tostring(name)
+	secFrame.BackgroundColor3 = SECTION_BG
+	secFrame.BorderSizePixel = 0
+	secFrame.Size = UDim2.new(1,0,0,40)
+	secFrame.Parent = content
+	local secCorner = Instance.new("UICorner", secFrame)
+	secCorner.CornerRadius = UDim.new(0,8)
 
+	local secPadding = Instance.new("UIPadding", secFrame)
+	secPadding.PaddingTop = UDim.new(0,6)
+	secPadding.PaddingLeft = UDim.new(0,8)
+	secPadding.PaddingRight = UDim.new(0,8)
+	secPadding.PaddingBottom = UDim.new(0,6)
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui
-G2L["Ggui_9"] = Instance.new("Frame", G2L["ScreenGui_1"]);
-G2L["Ggui_9"]["BorderSizePixel"] = 0;
-G2L["Ggui_9"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-G2L["Ggui_9"]["Size"] = UDim2.new(0, 344, 0, 242);
-G2L["Ggui_9"]["Position"] = UDim2.new(0, 224, 0, 32);
-G2L["Ggui_9"]["Name"] = [[Ggui]];
-G2L["Ggui_9"]["BackgroundTransparency"] = 0.5;
+	local title = Instance.new("TextLabel", secFrame)
+	title.Name = "Label"
+	title.Size = UDim2.new(1,0,0,18)
+	title.BackgroundTransparency = 1
+	title.Font = Enum.Font.SourceSansSemibold
+	title.TextSize = 14
+	title.TextColor3 = TEXT_COLOR
+	title.TextXAlignment = Enum.TextXAlignment.Left
+	title.Text = tostring(name)
 
+	-- area for controls
+	local controls = Instance.new("Frame", secFrame)
+	controls.Name = "Controls"
+	controls.Size = UDim2.new(1,0,1,-22)
+	controls.Position = UDim2.new(0,0,0,22)
+	controls.BackgroundTransparency = 1
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.Title UI
-G2L["Title UI_a"] = Instance.new("TextLabel", G2L["Ggui_9"]);
-G2L["Title UI_a"]["BorderSizePixel"] = 0;
-G2L["Title UI_a"]["TextSize"] = 18;
-G2L["Title UI_a"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-G2L["Title UI_a"]["FontFace"] = Font.new([[rbxasset://fonts/families/FredokaOne.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-G2L["Title UI_a"]["TextColor3"] = Color3.fromRGB(0, 0, 0);
-G2L["Title UI_a"]["BackgroundTransparency"] = 1;
-G2L["Title UI_a"]["Size"] = UDim2.new(0, 108, 0, 16);
-G2L["Title UI_a"]["Text"] = [[UI exploit]];
-G2L["Title UI_a"]["Name"] = [[Title UI]];
-G2L["Title UI_a"]["Position"] = UDim2.new(0, 8, 0, 8);
+	local layout = Instance.new("UIListLayout", controls)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
+	layout.Padding = UDim.new(0,6)
 
+	return secFrame, controls
+end
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.Frame2
-G2L["Frame2_b"] = Instance.new("Frame", G2L["Ggui_9"]);
-G2L["Frame2_b"]["BorderSizePixel"] = 0;
-G2L["Frame2_b"]["BackgroundColor3"] = Color3.fromRGB(91, 91, 91);
-G2L["Frame2_b"]["Size"] = UDim2.new(0, 304, 0, 20);
-G2L["Frame2_b"]["Position"] = UDim2.new(0, 6, 0, 6);
-G2L["Frame2_b"]["Name"] = [[Frame2]];
-G2L["Frame2_b"]["BackgroundTransparency"] = 0.5;
+-- create library object
+local lib = setmetatable({}, MiniUI)
+lib.screenGui = screenGui
+lib.mainFrame = mainFrame
+lib.content = content
+lib.sections = {}
 
+-- API functions
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.Frame2.UICorner
-G2L["UICorner_c"] = Instance.new("UICorner", G2L["Frame2_b"]);
-G2L["UICorner_c"]["Sandboxed"] = true;
-G2L["UICorner_c"]["CornerRadius"] = UDim.new(0, 4);
+function lib:Title(text)
+	titleLabel.Text = tostring(text or "MiniUI")
+	return self
+end
 
+function lib:SetSize(udim2)
+	if typeof(udim2) == "UDim2" then
+		mainFrame.Size = udim2
+	end
+	return self
+end
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.UICorner
-G2L["UICorner_d"] = Instance.new("UICorner", G2L["Ggui_9"]);
-G2L["UICorner_d"]["Sandboxed"] = true;
-G2L["UICorner_d"]["CornerRadius"] = UDim.new(0, 9);
+function lib:Resize(pxW, pxH)
+	pxW = tonumber(pxW) or DEFAULT_WIDTH
+	pxH = tonumber(pxH) or DEFAULT_HEIGHT
+	mainFrame.Size = UDim2.fromOffset(pxW, pxH)
+	return self
+end
 
+function lib:Destroy()
+	if screenGui and screenGui.Parent then
+		screenGui:Destroy()
+	end
+end
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.author Name
-G2L["author Name_e"] = Instance.new("TextLabel", G2L["Ggui_9"]);
-G2L["author Name_e"]["BorderSizePixel"] = 0;
-G2L["author Name_e"]["TextSize"] = 14;
-G2L["author Name_e"]["TextStrokeColor3"] = Color3.fromRGB(47, 47, 47);
-G2L["author Name_e"]["BackgroundColor3"] = Color3.fromRGB(255, 255, 255);
-G2L["author Name_e"]["FontFace"] = Font.new([[rbxasset://fonts/families/FredokaOne.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-G2L["author Name_e"]["TextColor3"] = Color3.fromRGB(83, 83, 83);
-G2L["author Name_e"]["BackgroundTransparency"] = 1;
-G2L["author Name_e"]["Size"] = UDim2.new(0, 108, 0, 14);
-G2L["author Name_e"]["Text"] = [[by Ghost/kit_cynALT]];
-G2L["author Name_e"]["Name"] = [[author Name]];
-G2L["author Name_e"]["Position"] = UDim2.new(0, 106, 0, 10);
+function lib:Section(name)
+	assert(name, "Section needs a name")
+	local secFrame, controls = createSection(name)
+	secFrame.Parent = content
 
+	-- section API
+	local section = {}
+	section.frame = secFrame
+	section.controls = controls
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.UIGradient
-G2L["UIGradient_f"] = Instance.new("UIGradient", G2L["Ggui_9"]);
-G2L["UIGradient_f"]["Rotation"] = 20;
-G2L["UIGradient_f"]["Offset"] = Vector2.new(0, 90);
-G2L["UIGradient_f"]["Color"] = ColorSequence.new{ColorSequenceKeypoint.new(0.000, Color3.fromRGB(234, 246, 241)),ColorSequenceKeypoint.new(1.000, Color3.fromRGB(234, 246, 241))};
+	function section:Button(text, callback)
+		local btn = Instance.new("TextButton")
+		btn.Size = UDim2.new(1,0,0,28)
+		btn.BackgroundColor3 = BG_COLOR
+		btn.BorderSizePixel = 0
+		btn.Font = Enum.Font.SourceSansSemibold
+		btn.TextSize = 14
+		btn.Text = tostring(text or "Button")
+		btn.TextColor3 = TEXT_COLOR
+		btn.AutoButtonColor = true
+		btn.Parent = controls
+		local btnCorner = Instance.new("UICorner", btn)
+		btnCorner.CornerRadius = UDim.new(0,6)
 
+		btn.MouseButton1Click:Connect(function()
+			if type(callback) == "function" then
+				local success, err = pcall(callback)
+				if not success then
+					warn("MiniUI button callback error:", err)
+				end
+			end
+		end)
+		return btn
+	end
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.Frame3
-G2L["Frame3_10"] = Instance.new("Frame", G2L["Ggui_9"]);
-G2L["Frame3_10"]["BorderSizePixel"] = 0;
-G2L["Frame3_10"]["BackgroundColor3"] = Color3.fromRGB(91, 91, 91);
-G2L["Frame3_10"]["Size"] = UDim2.new(0, 26, 0, 20);
-G2L["Frame3_10"]["Position"] = UDim2.new(0, 316, 0, 6);
-G2L["Frame3_10"]["Name"] = [[Frame3]];
-G2L["Frame3_10"]["BackgroundTransparency"] = 0.5;
+	function section:Toggle(text, default, callback)
+		default = default == true
+		local container = Instance.new("Frame")
+		container.Size = UDim2.new(1,0,0,28)
+		container.BackgroundTransparency = 1
+		container.Parent = controls
 
+		local label = Instance.new("TextLabel", container)
+		label.Size = UDim2.new(0.7,0,1,0)
+		label.BackgroundTransparency = 1
+		label.Font = Enum.Font.SourceSans
+		label.TextSize = 14
+		label.TextColor3 = TEXT_COLOR
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Text = tostring(text or "Toggle")
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.Frame3.UICorner
-G2L["UICorner_11"] = Instance.new("UICorner", G2L["Frame3_10"]);
-G2L["UICorner_11"]["Sandboxed"] = true;
-G2L["UICorner_11"]["CornerRadius"] = UDim.new(0, 4);
+		local toggleBtn = Instance.new("TextButton", container)
+		toggleBtn.Size = UDim2.new(0,44,0,22)
+		toggleBtn.Position = UDim2.new(1,-46,0,3)
+		toggleBtn.AnchorPoint = Vector2.new(0,0)
+		toggleBtn.BackgroundColor3 = Color3.fromRGB(60,60,64)
+		toggleBtn.BorderSizePixel = 0
+		toggleBtn.AutoButtonColor = true
+		toggleBtn.Font = Enum.Font.SourceSansBold
+		toggleBtn.Text = ""
+		local tcorner = Instance.new("UICorner", toggleBtn)
+		tcorner.CornerRadius = UDim.new(0,6)
 
+		local knob = Instance.new("Frame", toggleBtn)
+		knob.Size = UDim2.new(0.5, -4, 1, -4)
+		knob.Position = UDim2.new(default and 0.5 or 0, 4, 0, 2)
+		knob.BackgroundColor3 = default and ACCENT or Color3.fromRGB(160,160,160)
+		knob.BorderSizePixel = 0
+		local knobCorner = Instance.new("UICorner", knob)
+		knobCorner.CornerRadius = UDim.new(0,6)
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.TextButton
-G2L["TextButton_12"] = Instance.new("TextButton", G2L["Ggui_9"]);
-G2L["TextButton_12"]["BorderSizePixel"] = 0;
-G2L["TextButton_12"]["TextSize"] = 18;
-G2L["TextButton_12"]["TextColor3"] = Color3.fromRGB(0, 0, 0);
-G2L["TextButton_12"]["BackgroundColor3"] = Color3.fromRGB(83, 83, 83);
-G2L["TextButton_12"]["FontFace"] = Font.new([[rbxasset://fonts/families/FredokaOne.json]], Enum.FontWeight.Regular, Enum.FontStyle.Normal);
-G2L["TextButton_12"]["BackgroundTransparency"] = 0.5;
-G2L["TextButton_12"]["Size"] = UDim2.new(0, 106, 0, 26);
-G2L["TextButton_12"]["Position"] = UDim2.new(0, 12, 0, 36);
+		local state = default
 
+		local function setState(v)
+			state = not not v
+			local goalPos = state and UDim2.new(0.5, 4, 0, 2) or UDim2.new(0,4,0,2)
+			local tinfo = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			TweenService:Create(knob, tinfo, {Position = goalPos, BackgroundColor3 = state and ACCENT or Color3.fromRGB(160,160,160)}):Play()
+			if type(callback) == "function" then
+				local suc, err = pcall(callback, state)
+				if not suc then warn("MiniUI toggle callback error:", err) end
+			end
+		end
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.TextButton.UICorner
-G2L["UICorner_13"] = Instance.new("UICorner", G2L["TextButton_12"]);
-G2L["UICorner_13"]["CornerRadius"] = UDim.new(0, 4);
+		toggleBtn.MouseButton1Click:Connect(function()
+			setState(not state)
+		end)
 
+		-- initialize
+		setState(default)
+		-- return a toggle handle
+		local handle = {}
+		function handle:Set(value) setState(value) end
+		function handle:Toggle() setState(not state) end
+		function handle:Get() return state end
+		handle.Instance = toggleBtn
+		return handle
+	end
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.TextButton.LocalScript
-G2L["LocalScript_14"] = Instance.new("LocalScript", G2L["TextButton_12"]);
+	-- expose resize for section if wanted
+	function section:SetHeight(px)
+		px = tonumber(px) or 40
+		secFrame.Size = UDim2.new(1,0,0,px)
+	end
 
+	-- add to library table
+	table.insert(self.sections, section)
+	return section
+end
 
+-- quick add Button and Toggle at root (convenience)
+function lib:Button(text, callback)
+	local s = self:Section("")
+	-- remove title for this anonymous section
+	s.frame.Label.Text = ""
+	s.frame.Label.Visible = false
+	return s:Button(text, callback)
+end
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.Frame
-G2L["Frame_15"] = Instance.new("Frame", G2L["Ggui_9"]);
-G2L["Frame_15"]["BorderSizePixel"] = 0;
-G2L["Frame_15"]["BackgroundColor3"] = Color3.fromRGB(91, 91, 91);
-G2L["Frame_15"]["Size"] = UDim2.new(0, 332, 0, 204);
-G2L["Frame_15"]["Position"] = UDim2.new(0, 6, 0, 30);
-G2L["Frame_15"]["BackgroundTransparency"] = 0.5;
+function lib:Toggle(text, default, callback)
+	local s = self:Section("")
+	s.frame.Label.Text = ""
+	s.frame.Label.Visible = false
+	return s:Toggle(text, default, callback)
+end
 
+-- initial example content (can be removed)
+local sampleSection = lib:Section("Exemplo")
+sampleSection:Button("Fechar UI", function() lib:Destroy() end)
+sampleSection:Toggle("Exemplo Toggle", false, function(state) print("Toggle:", state) end)
 
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.Frame.UICorner
-G2L["UICorner_16"] = Instance.new("UICorner", G2L["Frame_15"]);
-G2L["UICorner_16"]["Sandboxed"] = true;
-G2L["UICorner_16"]["CornerRadius"] = UDim.new(0, 4);
-
-
--- Players.kit_cynALT.PlayerGui.ScreenGui.Frame.Button for open the gui.TextButton.LocalScript
-local function C_7()
-	local script = G2L["LocalScript_7"];
-	-- LocalScript dentro do botão (que fica FORA do Ggui)	
-	local botao = script.Parent	
-	local player = game.Players.LocalPlayer	
-	local gui = player.PlayerGui:WaitForChild("ScreenGui")	
-	local ggui = gui:WaitForChild("Ggui")	
-	
-	-- começa fechado	
-	ggui.Visible = false	
-	local aberto = false	
-	
-	botao.MouseButton1Click:Connect(function()	
-		aberto = not aberto	
-		ggui.Visible = aberto	
-		botao.Text = aberto and "Fechar" or "Abrir"	
-	end)	
-end;
-task.spawn(C_7);
--- Players.kit_cynALT.PlayerGui.ScreenGui.Ggui.TextButton.LocalScript
-local function C_14()
-	local script = G2L["LocalScript_14"];
-	local ButtonTemplate = workspace.ScreenGui.Frame.ButtonTemplate -- seu template	
-	local buttonCount = 0	
-	
-	function AddButton(nomeDoBotao, funcao)	
-		buttonCount += 1	
-	
-		-- Clona o botão modelo	
-		local botao = ButtonTemplate:Clone()	
-		botao.Visible = true	
-		botao.Text = nomeDoBotao	
-		botao.Parent = ButtonTemplate.Parent	
-	
-		-- Define a função usando o método do LocalScript do template	
-		if botao.SetFunction then	
-			botao:SetFunction(funcao)	
-		end	
-	
-		return botao	
-	end	
-end;
-task.spawn(C_14);
-
-return G2L["ScreenGui_1"], require;
+-- return lib
+return lib
